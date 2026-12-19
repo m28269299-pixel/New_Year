@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027 Surprise! 🎉</title>
+    <!-- Tailwind CSS for responsive layout & styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Pacifico for a cute, soft aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebration bursts -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Base Theme & Typography */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #fce7f3 50%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4a3740;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-script {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Glassmorphism Card Container */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 50px rgba(244, 114, 182, 0.18);
+        }
+
+        /* Smooth Screen Transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px) scale(0.97);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Cute Floating Background Hearts */
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+        .floating-bg-item {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        /* Keypad Shake Animation on Wrong Passcode */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Gentle Bounce for Panda & Gift */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-gentle-bounce {
+            animation: gentleBounce 2.5s ease-in-out infinite;
+        }
+
+        /* Balloon Float & Pop */
+        @keyframes balloonFloat {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-14px) rotate(2deg); }
+        }
+        .balloon-wrap {
+            animation: balloonFloat 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .balloon-wrap:hover {
+            transform: scale(1.08);
+        }
+        .balloon-wrap.popped {
+            animation: none;
+            pointer-events: none;
+        }
+        @keyframes popBurst {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .pop-anim {
+            animation: popBurst 0.35s ease forwards;
+        }
+
+        /* Candle Flame Flicker */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+            25% { transform: scale(1.08) rotate(2deg); opacity: 0.9; }
+            50% { transform: scale(0.95) rotate(-1deg); opacity: 1; }
+            75% { transform: scale(1.05) rotate(1deg); opacity: 0.85; }
+        }
+        .flame {
+            transform-origin: center bottom;
+            animation: flicker 0.6s infinite alternate;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .flame.out {
+            opacity: 0;
+            transform: scale(0);
+            animation: none;
+        }
+
+        /* Smoke Puff */
+        @keyframes smokeRise {
+            0% { transform: translateY(0) scale(0.5); opacity: 0.8; }
+            100% { transform: translateY(-35px) scale(1.8); opacity: 0; }
+        }
+        .smoke-puff {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .smoke-puff.active {
+            animation: smokeRise 1.2s ease-out forwards;
+        }
+
+        /* Photo Card Stack */
+        .photo-stack {
+            position: relative;
+            height: 290px;
+            width: 100%;
+            max-width: 260px;
+            margin: 0 auto;
+        }
+        .photo-card {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            padding: 12px 12px 24px 12px;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+        }
+        .photo-card.swiped {
+            transform: translateX(130%) rotate(22deg) !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Envelope Interaction */
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            margin: 40px auto 20px;
+            cursor: pointer;
+        }
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: #f472b6;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(244, 114, 182, 0.3);
+        }
+        .envelope-letter {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 10px;
+            height: 160px;
+            background: #fffdf7;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.6s ease;
+            z-index: 2;
+            overflow-y: auto;
+        }
+        .envelope-wrapper.open .envelope-letter {
+            transform: translateY(-95px);
+            height: 225px;
+            z-index: 5;
+        }
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            border-left: 140px solid #f9a8d4;
+            border-right: 140px solid #f9a8d4;
+            border-top: 95px solid transparent;
+            border-bottom: 85px solid #f472b6;
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #ec4899;
+            transform-origin: top center;
+            transition: transform 0.5s ease, z-index 0.1s 0.25s;
+            z-index: 4;
+        }
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-seal {
+            position: absolute;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            font-size: 28px;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .envelope-wrapper.open .envelope-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+        }
+
+        /* Gift Box Lid */
+        .gift-lid {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: left bottom;
+        }
+        .gift-open .gift-lid {
+            transform: translateY(-48px) rotate(-25deg);
+        }
+
+        /* Cute Button */
+        .btn-cute {
+            background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(244, 114, 182, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-cute:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(244, 114, 182, 0.45);
+        }
+        .btn-cute:active {
+            transform: translateY(1px) scale(0.97);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Floating Background Decorations (Generated by JS) -->
+    <div id="bg-decorations"></div>
+
+    <!-- Main App Container -->
+    <main class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-8 relative z-10 min-h-[540px] flex flex-col justify-between">
+
+        <!-- Step Progress Indicator -->
+        <div id="progress-bar" class="hidden flex justify-center gap-2 mb-4">
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+            <span class="dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300"></span>
+        </div>
+
+        <!-- =========================================
+             SCREEN 1: PASSCODE LOCK SCREEN
+        ========================================== -->
+        <section id="screen-1" class="screen active flex-col items-center justify-center text-center flex-1">
+            <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mb-4 shadow-inner">
+                <span class="text-3xl">🔒</span>
+            </div>
+            <h1 class="font-script text-3xl text-pink-500 mb-1">A Secret Surprise</h1>
+            <p class="text-sm text-gray-500 mb-5">Enter the passcode to unlock your birthday card</p>
+
+            <!-- Passcode Dots Display -->
+            <div id="pin-display" class="flex gap-3 mb-2">
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-300 transition-all"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-300 transition-all"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-300 transition-all"></div>
+                <div class="pin-dot w-4 h-4 rounded-full border-2 border-pink-300 transition-all"></div>
+            </div>
+            <p id="pin-hint" class="text-xs text-pink-400 font-semibold mb-5">Hint: 1234</p>
+            <p id="pin-error" class="text-xs text-rose-500 font-bold h-4 mb-2"></p>
+
+            <!-- Keypad -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-[240px]">
+                <button onclick="pressKey('1')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">1</button>
+                <button onclick="pressKey('2')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">2</button>
+                <button onclick="pressKey('3')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">3</button>
+                <button onclick="pressKey('4')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">4</button>
+                <button onclick="pressKey('5')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">5</button>
+                <button onclick="pressKey('6')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">6</button>
+                <button onclick="pressKey('7')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">7</button>
+                <button onclick="pressKey('8')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">8</button>
+                <button onclick="pressKey('9')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">9</button>
+                <button onclick="clearPin()" class="h-12 rounded-2xl bg-pink-50 hover:bg-pink-100 text-pink-500 font-bold text-sm shadow-sm active:scale-95 transition">Clear</button>
+                <button onclick="pressKey('0')" class="h-12 rounded-2xl bg-white/90 hover:bg-pink-50 text-pink-600 font-bold text-lg shadow-sm active:scale-95 transition">0</button>
+                <button onclick="backspacePin()" class="h-12 rounded-2xl bg-pink-50 hover:bg-pink-100 text-pink-500 font-bold text-lg shadow-sm active:scale-95 transition">⌫</button>
+            </div>
+        </section>
+
+        <!-- =========================================
+             SCREEN 2: PERSONALIZED GREETING
+        ========================================== -->
+        <section id="screen-2" class="screen flex-col items-center justify-center text-center flex-1">
+            <!-- Cute Animated Panda Holding a Cake SVG -->
+            <div class="animate-gentle-bounce mb-4">
+                <svg viewBox="0 0 200 180" class="w-44 h-40 mx-auto drop-shadow-md">
+                    <!-- Ears -->
+                    <circle cx="58" cy="48" r="18" fill="#374151"/>
+                    <circle cx="142" cy="48" r="18" fill="#374151"/>
+                    <!-- Head -->
+                    <ellipse cx="100" cy="82" rx="52" ry="44" fill="#ffffff" stroke="#f3f4f6" stroke-width="2"/>
+                    <!-- Eye patches -->
+                    <ellipse cx="78" cy="78" rx="14" ry="11" transform="rotate(-15 78 78)" fill="#374151"/>
+                    <ellipse cx="122" cy="78" rx="14" ry="11" transform="rotate(15 122 78)" fill="#374151"/>
+                    <!-- Sparkling eyes -->
+                    <circle cx="80" cy="76" r="4" fill="#ffffff"/>
+                    <circle cx="120" cy="76" r="4" fill="#ffffff"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="66" cy="92" rx="8" ry="5" fill="#fbcfe8"/>
+                    <ellipse cx="134" cy="92" rx="8" ry="5" fill="#fbcfe8"/>
+                    <!-- Nose & Smile -->
+                    <ellipse cx="100" cy="88" rx="6" ry="4" fill="#374151"/>
+                    <path d="M92 96 Q100 104 108 96" stroke="#374151" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <!-- Party Hat -->
+                    <polygon points="100,6 80,45 120,45" fill="#f472b6"/>
+                    <circle cx="100" cy="6" r="5" fill="#fde047"/>
+                    <path d="M88,28 Q100,32 112,28" stroke="#fde047" stroke-width="3" fill="none"/>
+                    <!-- Paws holding cake -->
+                    <ellipse cx="60" cy="138" rx="14" ry="10" fill="#374151"/>
+                    <ellipse cx="140" cy="138" rx="14" ry="10" fill="#374151"/>
+                    <!-- Cute Mini Cake -->
+                    <rect x="68" y="122" width="64" height="34" rx="8" fill="#fbcfe8"/>
+                    <path d="M68,132 Q78,142 88,132 Q100,142 112,132 Q122,142 132,132 L132,122 L68,122 Z" fill="#ffffff"/>
+                    <!-- Cake Candle -->
+                    <rect x="97" y="106" width="6" height="16" rx="2" fill="#f472b6"/>
+                    <ellipse cx="100" cy="100" rx="4" ry="6" fill="#fbbf24" class="flame"/>
+                </svg>
+            </div>
+
+            <p class="text-xs uppercase tracking-widest text-pink-400 font-bold mb-1">Welcome to a brand new year!</p>
+            <h1 class="font-script text-4xl text-pink-500 mb-3 leading-tight">
+                Happy New Year 2027,<br>
+                <span id="display-name" class="text-rose-500">Students</span>!
+            </h1>
+            <p class="text-sm text-gray-600 mb-6 px-2">
+                I made this little digital surprise just for you. Ready to unwrap it?
+            </p>
+
+            <button onclick="goToScreen(3)" class="btn-cute px-8 py-3.5 rounded-full font-bold text-base w-full max-w-[240px]">
+                Let's Celebrate 🎉
+            </button>
+        </section>
+
+        <!-- =========================================
+             SCREEN 3: BALLOON POPPING MINI-GAME
+        ========================================== -->
+        <section id="screen-3" class="screen flex-col items-center justify-center text-center flex-1">
+            <h2 class="font-script text-3xl text-pink-500 mb-1">Pop the Balloons!</h2>
+            <p class="text-sm text-gray-500 mb-6">Tap all 4 balloons to reveal a secret message</p>
+
+            <!-- 4 Interactive Balloons Grid -->
+            <div id="balloons-grid" class="grid grid-cols-2 gap-6 w-full max-w-[260px] mb-6">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <!-- Revealed Secret Message Box -->
+            <div id="balloon-message-box" class="bg-pink-50/90 border-2 border-dashed border-pink-200 rounded-2xl p-3 w-full mb-6 min-h-[54px] flex items-center justify-center">
+                <p id="balloon-words" class="font-bold text-lg text-pink-600 tracking-wide">_ _ _ _</p>
+            </div>
+
+            <button id="btn-after-balloons" onclick="goToScreen(4)" class="hidden btn-cute px-8 py-3 rounded-full font-bold text-base w-full max-w-[240px]">
+                Next Surprise 🎂
+            </button>
+        </section>
+
+        <!-- =========================================
+             SCREEN 4: CAKE CANDLE BLOWING
+        ========================================== -->
+        <section id="screen-4" class="screen flex-col items-center justify-center text-center flex-1">
+            <h2 class="font-script text-3xl text-pink-500 mb-1">Make a Wish!</h2>
+            <p id="cake-instruction" class="text-sm text-gray-500 mb-6">Close your eyes, make a wish, and tap the candle to blow it out ✨</p>
+
+            <!-- Interactive Cake -->
+            <div onclick="blowCandle()" class="relative cursor-pointer select-none my-4 group">
+                <!-- Smoke puffs (shown when blown out) -->
+                <div class="smoke-puff" style="left: 50%; top: 10px; margin-left: -8px;"></div>
+                <div class="smoke-puff" style="left: 46%; top: 14px; animation-delay: 0.2s;"></div>
+
+                <svg viewBox="0 0 200 180" class="w-48 h-44 mx-auto drop-shadow-lg transition-transform group-hover:scale-105">
+                    <!-- Plate -->
+                    <ellipse cx="100" cy="158" rx="82" ry="14" fill="#f3f4f6" stroke="#e5e7eb" stroke-width="2"/>
+                    <!-- Bottom Cake Tier -->
+                    <rect x="35" y="108" width="130" height="48" rx="12" fill="#f9a8d4"/>
+                    <path d="M35,120 Q50,134 65,120 Q82,134 100,120 Q118,134 135,120 Q150,134 165,120 L165,108 L35,108 Z" fill="#fff1f2"/>
+                    <!-- Top Cake Tier -->
+                    <rect x="55" y="68" width="90" height="44" rx="10" fill="#fbcfe8"/>
+                    <path d="M55,80 Q70,94 85,80 Q100,94 115,80 Q130,94 145,80 L145,68 L55,68 Z" fill="#ffffff"/>
+                    <!-- Sprinkles -->
+                    <circle cx="75" cy="96" r="2.5" fill="#fbbf24"/>
+                    <circle cx="120" cy="98" r="2.5" fill="#60a5fa"/>
+                    <circle cx="100" cy="100" r="2.5" fill="#34d399"/>
+                    <circle cx="65" cy="140" r="3" fill="#fde047"/>
+                    <circle cx="135" cy="138" r="3" fill="#f43f5e"/>
+                    <!-- Candle -->
+                    <rect x="94" y="34" width="12" height="36" rx="4" fill="#fb7185"/>
+                    <path d="M94,46 L106,40 M94,58 L106,52" stroke="#ffffff" stroke-width="2"/>
+                    <!-- Wick -->
+                    <line x1="100" y1="34" x2="100" y2="27" stroke="#374151" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Flame -->
+                    <g id="candle-flame" class="flame">
+                        <ellipse cx="100" cy="18" rx="8" ry="12" fill="#fbbf24"/>
+                        <ellipse cx="100" cy="20" rx="4" ry="7" fill="#fef08a"/>
+                    </g>
+                </svg>
+            </div>
+
+            <button id="btn-blow" onclick="blowCandle()" class="btn-cute px-8 py-3 rounded-full font-bold text-base w-full max-w-[240px] mb-2">
+                Blow Out Candle 💨
+            </button>
+
+            <div id="wish-revealed" class="hidden flex-col items-center mt-2">
+                <p class="font-bold text-pink-500 text-lg mb-4">Yay! May all your wishes come true! 🌟</p>
+                <button onclick="goToScreen(5)" class="btn-cute px-8 py-3 rounded-full font-bold text-base w-full max-w-[240px]">
+                    See Your Flowers & Photos 🌹
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================
+             SCREEN 5: ROSE BOUQUET & PHOTO CARDS
+        ========================================== -->
+        <section id="screen-5" class="screen flex-col items-center justify-center text-center flex-1">
+            <!-- Mini Rose Bouquet Header -->
+            <div class="flex items-center justify-center gap-2 mb-1">
+                <span class="text-3xl animate-gentle-bounce">💐</span>
+                <h2 class="font-script text-3xl text-pink-500">For You</h2>
+            </div>
+            <p class="text-xs text-gray-500 mb-4">Tap each memory card to flip through them 💕</p>
+
+            <!-- Photo Card Stack -->
+            <div id="photo-stack" class="photo-stack mb-4">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <p id="photo-counter" class="text-xs font-bold text-pink-400 mb-4">Card 1 of 3</p>
+
+            <div class="flex gap-2 w-full justify-center">
+                <button id="btn-reset-photos" onclick="resetPhotos()" class="hidden px-4 py-2.5 rounded-full bg-pink-100 text-pink-600 font-bold text-sm hover:bg-pink-200 transition">
+                    ↺ Replay Photos
+                </button>
+                <button onclick="goToScreen(6)" class="btn-cute px-7 py-2.5 rounded-full font-bold text-sm">
+                    Read My Letter 💌
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================
+             SCREEN 6: ENVELOPE LETTER
+        ========================================== -->
+        <section id="screen-6" class="screen flex-col items-center justify-center text-center flex-1">
+            <h2 class="font-script text-3xl text-pink-500 mb-1">A Note From My Heart</h2>
+            <p id="envelope-hint" class="text-xs text-gray-500 mb-2">Tap the sealed envelope to open it</p>
+
+            <!-- Interactive Envelope -->
+            <div id="envelope-wrapper" class="envelope-wrapper" onclick="toggleEnvelope()">
+                <div class="envelope-back"></div>
+                <div class="envelope-letter text-left">
+                    <p class="font-script text-pink-500 text-lg mb-2">Dear <span class="letter-name">Vandana</span>,</p>
+                    <p id="letter-body" class="text-xs leading-relaxed text-gray-600 whitespace-pre-line"></p>
+                    <p class="font-script text-pink-400 text-sm mt-3 text-right">— With lots of love ❤️</p>
+                </div>
+                <div class="envelope-front"></div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-seal">❤️</div>
+            </div>
+
+            <button onclick="goToScreen(7)" class="btn-cute px-8 py-3 rounded-full font-bold text-base w-full max-w-[240px] mt-8">
+                One Last Gift 🎁
+            </button>
+        </section>
+
+        <!-- =========================================
+             SCREEN 7: FINAL GIFT & CONFETTI
+        ========================================== -->
+        <section id="screen-7" class="screen flex-col items-center justify-center text-center flex-1">
+            <h2 class="font-script text-3xl text-pink-500 mb-2">Your Final Surprise!</h2>
+            <p id="gift-hint" class="text-sm text-gray-500 mb-6">Tap the gift box to open it 🎉</p>
+
+            <!-- Interactive Gift Box -->
+            <div id="gift-container" onclick="openGift()" class="cursor-pointer select-none my-2 relative">
+                <svg viewBox="0 0 180 180" class="w-40 h-40 mx-auto drop-shadow-lg animate-gentle-bounce">
+                    <!-- Box Base -->
+                    <rect x="35" y="75" width="110" height="80" rx="10" fill="#f472b6"/>
+                    <rect x="80" y="75" width="20" height="80" fill="#fde047"/>
+                    <!-- Box Lid -->
+                    <g class="gift-lid">
+                        <rect x="28" y="55" width="124" height="24" rx="6" fill="#ec4899"/>
+                        <rect x="80" y="55" width="20" height="24" fill="#facc15"/>
+                        <!-- Ribbon Bow -->
+                        <path d="M90,55 C60,25 45,55 90,55 C135,55 120,25 90,55 Z" fill="#fde047" stroke="#facc15" stroke-width="3"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Final Warm Message (Shown after opening) -->
+            <div id="final-message" class="hidden flex-col items-center mt-4">
+                <div class="bg-pink-50/90 border-2 border-pink-200 rounded-2xl p-4 mb-5">
+                    <h3 id="final-msg-title" class="font-script text-xl text-pink-600 mb-2"></h3>
+                    <p id="final-msg-text" class="text-sm font-semibold text-pink-700 leading-relaxed"></p>
+                </div>
+                <button onclick="replayCard()" class="px-7 py-2.5 rounded-full bg-white border-2 border-pink-300 text-pink-500 font-bold text-sm hover:bg-pink-50 transition shadow-sm">
+                    ↺ Replay Surprise
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================
+         CUSTOMIZATION & INTERACTIVE LOGIC
+         Scroll down to the 4 [EDIT] sections to customize manually!
+    =========================================================== -->
+    <script>
+        const BIRTHDAY_CONFIG = {
+
+            // ==========================================================
+            // >>> [EDIT 1] PASSCODE & HINT (CHANGE HERE) <<<
+            // Lock screen er passcode ar hint nicher line-e change korun
+            // ==========================================================
+            passcode: "2027",
+            hintText: "    ",
+
+
+            // Greeting Name & Envelope Sender
+            name: "Students",
+
+
+            // ==========================================================
+            // >>> [EDIT 2] POP THE BALLOONS (CHANGE HERE) <<<
+            // 4-ti balloon pop korle je word gulo ber hobe
+            // ==========================================================
+            balloonWords: ["HAPPY", "NEW", "YEAR", "2027"],
+
+
+            // ==========================================================
+            // >>> [EDIT 3] BEST MEMORIES - ADD YOUR OWN PHOTOS <<<
+            // Niche 'url' er jaigai nijer photo link ba local file name
+            // (jemon 'photo1.jpg') paste korun!
+            // ==========================================================
+ photos: [
+                {
+                    caption: "Best memories with my amazing students! ✨",
+                    url: "LAMA.jpg",
+                    rotate: "-4deg"
+                },
+                {
+                    caption: "Every lesson and laugh together was special 🌸",
+                    url: "2025.jpg",
+                    rotate: "3deg"
+                },
+                {
+                    caption: "Cheers to bigger dreams & success in 2027! 🎓",
+                    url: "2024.jpg",
+                    rotate: "-2deg"
+                }
+            ],
+
+
+            // Heartfelt Letter inside the Envelope
+            letterText: "Dear Students,\n\nAs we step into 2027, I want to tell you how proud I am of your hard work, curiosity, and kindness.\n\nKeep believing in yourselves, never stop learning, and make this new year your brightest chapter yet!",
+
+
+            // ==========================================================
+            // >>> [EDIT 4] YOUR FINAL SURPRISE (HAPPY NEW YEAR CAPTION) <<<
+            // Gift box kholar por studentder jonno caption ekhane change korun
+            // ==========================================================
+            finalSurpriseTitle: "Happy New Year 2027, Dear Students! 🎓✨",
+            finalSurpriseCaption: "May 2027 bring you endless curiosity, confidence in your dreams, great grades, and unforgettable memories. Keep shining bright and never give up — your future is limitless! 🌟🎉"
+        };
+
+        // --- App State ---
+        let enteredPin = "";
+        let poppedCount = 0;
+        let candleBlown = false;
+        let currentPhotoIndex = 0;
+        let giftOpened = false;
+
+        // --- Initialize App ---
+        window.onload = function () {
+            // Apply Customizations
+            document.getElementById("display-name").textContent = BIRTHDAY_CONFIG.name;
+            document.getElementById("pin-hint").textContent = BIRTHDAY_CONFIG.hintText;
+            document.querySelector(".letter-name").textContent = BIRTHDAY_CONFIG.name;
+            document.getElementById("letter-body").textContent = BIRTHDAY_CONFIG.letterText;
+            document.getElementById("final-msg-title").textContent = BIRTHDAY_CONFIG.finalSurpriseTitle;
+            document.getElementById("final-msg-text").textContent = BIRTHDAY_CONFIG.finalSurpriseCaption;
+
+            createBackgroundDecorations();
+            renderBalloons();
+            renderPhotos();
+        };
+
+        // --- Floating Background Hearts & Sparkles ---
+        function createBackgroundDecorations() {
+            const container = document.getElementById("bg-decorations");
+            const icons = ["💖", "✨", "🌸", "💕", "🎀"];
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement("div");
+                el.className = "floating-bg-item";
+                el.textContent = icons[i % icons.length];
+                el.style.left = Math.random() * 95 + "vw";
+                el.style.fontSize = (14 + Math.random() * 14) + "px";
+                el.style.animationDuration = (10 + Math.random() * 12) + "s";
+                el.style.animationDelay = (Math.random() * 8) + "s";
+                container.appendChild(el);
+            }
+        }
+
+        // --- Navigation Between Screens ---
+        function goToScreen(num) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            const target = document.getElementById("screen-" + num);
+            if (target) target.classList.add("active");
+
+            // Update Progress Bar
+            const bar = document.getElementById("progress-bar");
+            if (num === 1) {
+                bar.classList.add("hidden");
+            } else {
+                bar.classList.remove("hidden");
+                const dots = bar.querySelectorAll(".dot");
+                dots.forEach((dot, idx) => {
+                    if (idx < num - 1) {
+                        dot.className = "dot w-4 h-2.5 rounded-full bg-pink-400 transition-all duration-300";
+                    } else {
+                        dot.className = "dot w-2.5 h-2.5 rounded-full bg-pink-200 transition-all duration-300";
+                    }
+                });
+            }
+        }
+
+        // --- SCREEN 1: Keypad Passcode Logic ---
+        function updatePinDots() {
+            const dots = document.querySelectorAll(".pin-dot");
+            dots.forEach((dot, i) => {
+                if (i < enteredPin.length) {
+                    dot.classList.add("bg-pink-400", "border-pink-400", "scale-110");
+                } else {
+                    dot.classList.remove("bg-pink-400", "border-pink-400", "scale-110");
+                }
+            });
+        }
+
+        function pressKey(digit) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += digit;
+            document.getElementById("pin-error").textContent = "";
+            updatePinDots();
+
+            if (enteredPin.length === 4) {
+                setTimeout(checkPin, 200);
+            }
+        }
+
+        function backspacePin() {
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDots();
+        }
+
+        function clearPin() {
+            enteredPin = "";
+            document.getElementById("pin-error").textContent = "";
+            updatePinDots();
+        }
+
+        function checkPin() {
+            if (enteredPin === BIRTHDAY_CONFIG.passcode) {
+                fireMiniConfetti();
+                goToScreen(2);
+            } else {
+                const display = document.getElementById("pin-display");
+                display.classList.add("shake");
+                document.getElementById("pin-error").textContent = "Oops! Try again 💕";
+                setTimeout(() => {
+                    display.classList.remove("shake");
+                    enteredPin = "";
+                    updatePinDots();
+                }, 450);
+            }
+        }
+
+        // --- SCREEN 3: Balloon Popping Mini-Game ---
+        function renderBalloons() {
+            const grid = document.getElementById("balloons-grid");
+            grid.innerHTML = "";
+            poppedCount = 0;
+            const colors = ["#fb7185", "#f472b6", "#fbbf24", "#a78bfa"];
+
+            BIRTHDAY_CONFIG.balloonWords.forEach((word, index) => {
+                const wrap = document.createElement("div");
+                wrap.className = "balloon-wrap flex flex-col items-center justify-center relative h-28";
+                wrap.style.animationDelay = (index * 0.4) + "s";
+                wrap.onclick = () => popBalloon(wrap, index, word);
+
+                wrap.innerHTML = `
+                    <svg viewBox="0 0 80 100" class="w-20 h-24 drop-shadow-md">
+                        <ellipse cx="40" cy="40" rx="30" ry="36" fill="${colors[index % colors.length]}"/>
+                        <ellipse cx="30" cy="26" rx="6" ry="10" fill="rgba(255,255,255,0.4)" transform="rotate(-25 30 26)"/>
+                        <polygon points="36,76 44,76 40,83" fill="${colors[index % colors.length]}"/>
+                        <path d="M40,83 Q35,92 42,98" stroke="#9ca3af" stroke-width="2" fill="none"/>
+                    </svg>
+                    <span class="revealed-word hidden font-script text-2xl text-pink-500">${word}</span>
+                `;
+                grid.appendChild(wrap);
+            });
+            updateBalloonWordsDisplay();
+        }
+
+        const revealedWordsArray = ["_", "_", "_", "_"];
+        function popBalloon(el, index, word) {
+            if (el.classList.contains("popped")) return;
+            el.classList.add("popped");
+
+            const svg = el.querySelector("svg");
+            svg.classList.add("pop-anim");
+
+            setTimeout(() => {
+                svg.style.display = "none";
+                el.querySelector(".revealed-word").classList.remove("hidden");
+            }, 250);
+
+            revealedWordsArray[index] = word;
+            poppedCount++;
+            updateBalloonWordsDisplay();
+
+            if (poppedCount === BIRTHDAY_CONFIG.balloonWords.length) {
+                fireMiniConfetti();
+                document.getElementById("btn-after-balloons").classList.remove("hidden");
+            }
+        }
+
+        function updateBalloonWordsDisplay() {
+            document.getElementById("balloon-words").textContent = revealedWordsArray.join(" ");
+        }
+
+        // --- SCREEN 4: Cake Candle Blowing ---
+        function blowCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+
+            document.getElementById("candle-flame").classList.add("out");
+            document.querySelectorAll(".smoke-puff").forEach(p => p.classList.add("active"));
+            document.getElementById("btn-blow").classList.add("hidden");
+            document.getElementById("cake-instruction").textContent = "Your wish is on its way to the stars! ⭐";
+            document.getElementById("wish-revealed").classList.remove("hidden");
+            document.getElementById("wish-revealed").classList.add("flex");
+
+            fireMiniConfetti();
+        }
+
+        // --- SCREEN 5: Photo Card Stack ---
+        function renderPhotos() {
+            const stack = document.getElementById("photo-stack");
+            stack.innerHTML = "";
+            currentPhotoIndex = 0;
+
+            // Render in reverse so first photo is on top
+            for (let i = BIRTHDAY_CONFIG.photos.length - 1; i >= 0; i--) {
+                const photo = BIRTHDAY_CONFIG.photos[i];
+                const card = document.createElement("div");
+                card.className = "photo-card";
+                card.dataset.index = i;
+                card.style.transform = `rotate(${photo.rotate})`;
+                card.onclick = () => swipePhoto(card);
+
+                card.innerHTML = `
+                    <img src="${photo.url}" alt="Memory" class="w-full h-48 object-cover rounded-xl mb-3 bg-pink-50" onerror="this.src='https://placehold.co/400x320/fce7f3/db2777?text=Add+Your+Photo'"/>
+                    <p class="text-xs font-semibold text-gray-600 text-center leading-snug">${photo.caption}</p>
+                `;
+                stack.appendChild(card);
+            }
+            updatePhotoCounter();
+        }
+
+        function swipePhoto(card) {
+            card.classList.add("swiped");
+            currentPhotoIndex++;
+            updatePhotoCounter();
+
+            if (currentPhotoIndex >= BIRTHDAY_CONFIG.photos.length) {
+                document.getElementById("btn-reset-photos").classList.remove("hidden");
+            }
+        }
+
+        function updatePhotoCounter() {
+            const total = BIRTHDAY_CONFIG.photos.length;
+            const counter = document.getElementById("photo-counter");
+            if (currentPhotoIndex >= total) {
+                counter.textContent = "All memories viewed! 💕";
+            } else {
+                counter.textContent = `Card ${currentPhotoIndex + 1} of ${total} (tap to swipe)`;
+            }
+        }
+
+        function resetPhotos() {
+            document.getElementById("btn-reset-photos").classList.add("hidden");
+            renderPhotos();
+        }
+
+        // --- SCREEN 6: Envelope Letter ---
+        function toggleEnvelope() {
+            const env = document.getElementById("envelope-wrapper");
+            env.classList.toggle("open");
+            const hint = document.getElementById("envelope-hint");
+            hint.textContent = env.classList.contains("open") ? "Tap again to close" : "Tap the sealed envelope to open it";
+        }
+
+        // --- SCREEN 7: Final Gift & Confetti ---
+        function openGift() {
+            if (giftOpened) return;
+            giftOpened = true;
+
+            const container = document.getElementById("gift-container");
+            container.classList.add("gift-open");
+            container.querySelector("svg").classList.remove("animate-gentle-bounce");
+
+            document.getElementById("gift-hint").textContent = "Surprise!! 🎊";
+            document.getElementById("final-message").classList.remove("hidden");
+            document.getElementById("final-message").classList.add("flex");
+
+            // Big Confetti Celebration
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            setTimeout(() => {
+                confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0 } });
+                confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1 } });
+            }, 350);
+        }
+
+        function fireMiniConfetti() {
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
+            }
+        }
+
+        // --- Replay Entire Card ---
+        function replayCard() {
+            enteredPin = "";
+            updatePinDots();
+            for (let i = 0; i < 4; i++) revealedWordsArray[i] = "_";
+            document.getElementById("btn-after-balloons").classList.add("hidden");
+            renderBalloons();
+
+            candleBlown = false;
+            document.getElementById("candle-flame").classList.remove("out");
+            document.querySelectorAll(".smoke-puff").forEach(p => p.classList.remove("active"));
+            document.getElementById("btn-blow").classList.remove("hidden");
+            document.getElementById("wish-revealed").classList.add("hidden");
+            document.getElementById("wish-revealed").classList.remove("flex");
+            document.getElementById("cake-instruction").textContent = "Close your eyes, make a wish, and tap the candle to blow it out ✨";
+
+            resetPhotos();
+            document.getElementById("envelope-wrapper").classList.remove("open");
+
+            giftOpened = false;
+            document.getElementById("gift-container").classList.remove("gift-open");
+            document.getElementById("gift-container").querySelector("svg").classList.add("animate-gentle-bounce");
+            document.getElementById("gift-hint").textContent = "Tap the gift box to open it 🎉";
+            document.getElementById("final-message").classList.add("hidden");
+            document.getElementById("final-message").classList.remove("flex");
+
+            goToScreen(1);
+        }
+    </script>
+</body>
+</html>
